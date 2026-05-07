@@ -14,6 +14,10 @@ function multiply(a, b) {
 }
 
 function divide(a, b) {
+    // Manejo de división por cero
+    if (b === 0) {
+        return "ERROR: No se puede dividir por cero";
+    }
     return a / b;
 }
 
@@ -98,22 +102,62 @@ function setOperator(operator) {
     // Si ya hay un operador y también hay un segundo número, significa que debemos calcular primero
     if (currentOperator !== null && secondNumber !== '') {
         console.log('Calculando operación pendiente...');
-        // Por ahora solo mostraremos un mensaje, en el siguiente paso añadiremos calculate()
-        console.log('Próximamente: cálculo automático');
+        calculate(); // Calculamos la operación pendiente antes de cambiar de operador
     }
     
-    // Si no hay operador actual, guardamos el que viene
-    if (currentOperator === null) {
-        currentOperator = operator;
-        shouldResetDisplay = true;
-        console.log(`Operador guardado: ${currentOperator}`);
-    } else {
-        // Si ya hay operador pero secondNumber está vacío, solo actualizamos el operador
-        if (secondNumber === '') {
-            currentOperator = operator;
-            console.log(`Operador actualizado a: ${currentOperator}`);
-        }
+    // Si no hay operador actual, o acabamos de calcular, guardamos el nuevo
+    currentOperator = operator;
+    shouldResetDisplay = true;
+    console.log(`Operador guardado: ${currentOperator}`);
+}
+
+// Función principal para realizar el cálculo
+function calculate() {
+    console.log('Ejecutando calculate()');
+    console.log(`Valores: firstNumber=${firstNumber}, operator=${currentOperator}, secondNumber=${secondNumber}`);
+    
+    // Verificar que tenemos todos los datos necesarios
+    if (currentOperator === null || firstNumber === '') {
+        console.log('Faltan datos para calcular');
+        return;
     }
+    
+    // Si no hay segundo número pero hay operador, usamos el primer número como segundo
+    if (secondNumber === '') {
+        console.log('No hay segundo número, usando el primero como segundo');
+        secondNumber = firstNumber;
+    }
+    
+    // Realizar la operación
+    const result = operate(currentOperator, firstNumber, secondNumber);
+    console.log(`Resultado de la operación: ${result}`);
+    
+    // Manejar errores (como división por cero)
+    if (typeof result === 'string' && result.includes('ERROR')) {
+        updateDisplay(result);
+        // Resetear el estado después de un error
+        firstNumber = '';
+        secondNumber = '';
+        currentOperator = null;
+        shouldResetDisplay = true;
+        return;
+    }
+    
+    // Redondear si hay muchos decimales (máximo 6 decimales)
+    const roundedResult = Math.round(result * 1000000) / 1000000;
+    console.log(`Resultado redondeado: ${roundedResult}`);
+    
+    // Mostrar el resultado en el display
+    updateDisplay(roundedResult);
+    
+    // Preparar para la siguiente operación
+    // El resultado se convierte en el primer número para posibles operaciones encadenadas
+    firstNumber = roundedResult.toString();
+    secondNumber = '';
+    currentOperator = null;
+    shouldResetDisplay = true;
+    
+    console.log(`Estado después de calcular: firstNumber=${firstNumber}, shouldResetDisplay=${shouldResetDisplay}`);
 }
 
 // ========== EVENT LISTENERS ==========
@@ -133,6 +177,12 @@ operatorButtons.forEach(button => {
         const operator = button.textContent;
         setOperator(operator);
     });
+});
+
+// Botón equals
+equalsButton.addEventListener('click', () => {
+    console.log('Botón = presionado');
+    calculate();
 });
 
 // Mostrar estado inicial
