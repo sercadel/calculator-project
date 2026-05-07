@@ -86,6 +86,49 @@ function clearCalculator() {
     console.log('Calculadora limpiada. Estado:', { firstNumber, secondNumber, currentOperator, shouldResetDisplay });
 }
 
+// Eliminar el último carácter (backspace)
+function backspace() {
+    console.log('Backspace presionado');
+    
+    // Si estamos mostrando un error, limpiar todo
+    if (display.textContent.includes('ERROR')) {
+        clearCalculator();
+        return;
+    }
+    
+    // Si debemos resetear el display (después de un resultado), no hacemos backspace
+    if (shouldResetDisplay) {
+        console.log('Después de un resultado, backspace no hace nada');
+        return;
+    }
+    
+    let currentDisplay = display.textContent;
+    
+    // Si solo hay un carácter o es "0", resetear a 0
+    if (currentDisplay.length === 1 || currentDisplay === '0') {
+        updateDisplay('0');
+        if (currentOperator === null) {
+            firstNumber = '';
+        } else {
+            secondNumber = '';
+        }
+        return;
+    }
+    
+    // Eliminar el último carácter
+    const newDisplay = currentDisplay.slice(0, -1);
+    updateDisplay(newDisplay);
+    
+    // Actualizar la variable correspondiente
+    if (currentOperator === null) {
+        firstNumber = newDisplay;
+        console.log(`firstNumber actualizado a: ${firstNumber}`);
+    } else {
+        secondNumber = newDisplay;
+        console.log(`secondNumber actualizado a: ${secondNumber}`);
+    }
+}
+
 // Añadir número al display
 function appendNumber(number) {
     // Si estamos mostrando un error, limpiar primero
@@ -308,6 +351,13 @@ decimalButton.addEventListener('click', () => {
     appendDecimal();
 });
 
+// Botón backspace
+backspaceButton.addEventListener('click', () => {
+    console.log('Botón ⌫ presionado');
+    backspace();
+});
+
 // Mostrar estado inicial
 console.log('Estado inicial:', { firstNumber, secondNumber, currentOperator, shouldResetDisplay });
 console.log('Calculadora lista para usar!');
+console.log('Funcionalidades: números, operadores, decimal, backspace, clear');
