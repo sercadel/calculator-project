@@ -16,7 +16,7 @@ function multiply(a, b) {
 function divide(a, b) {
     // Manejo de división por cero
     if (b === 0) {
-        return "ERROR: No se puede dividir por cero";
+        return "ERROR: No dividirás por cero, humano 🧐";
     }
     return a / b;
 }
@@ -52,9 +52,22 @@ const decimalButton = document.querySelector('.decimal');
 
 // ========== FUNCIONES PRINCIPALES ==========
 
-// Actualizar el display con el valor proporcionado
+// Actualizar el display con el valor proporcionado (con límite de longitud)
 function updateDisplay(value) {
-    display.textContent = value;
+    let displayValue = value.toString();
+    
+    // Limitar la longitud del display para evitar desbordamiento
+    if (displayValue.length > 15) {
+        // Si es un número, intentar usar notación científica
+        if (!isNaN(parseFloat(displayValue)) && isFinite(displayValue)) {
+            displayValue = parseFloat(displayValue).toExponential(10);
+        } else {
+            // Si es muy largo y no es número (como mensaje de error), truncar
+            displayValue = displayValue.slice(0, 15) + '...';
+        }
+    }
+    
+    display.textContent = displayValue;
 }
 
 // Limpiar completamente la calculadora
@@ -75,6 +88,12 @@ function clearCalculator() {
 
 // Añadir número al display
 function appendNumber(number) {
+    // Si estamos mostrando un error, limpiar primero
+    const currentDisplay = display.textContent;
+    if (currentDisplay.includes('ERROR')) {
+        clearCalculator();
+    }
+    
     // Si debemos resetear el display (porque venimos de un resultado)
     if (shouldResetDisplay) {
         updateDisplay(number);
@@ -86,8 +105,6 @@ function appendNumber(number) {
         }
         return;
     }
-    
-    let currentDisplay = display.textContent;
     
     // Evitar múltiples ceros al inicio
     if (currentDisplay === '0' && number === '0') return;
@@ -115,13 +132,24 @@ function setOperator(operator) {
     console.log(`Operador presionado: ${operator}`);
     console.log(`Estado actual - firstNumber: ${firstNumber}, secondNumber: ${secondNumber}, currentOperator: ${currentOperator}`);
     
+    // Si estamos mostrando un error, limpiar primero
+    if (display.textContent.includes('ERROR')) {
+        clearCalculator();
+    }
+    
+    // Si no hay primer número, no podemos hacer nada
+    if (firstNumber === '') {
+        console.log('No hay primer número, ignorando operador');
+        return;
+    }
+    
     // Si ya hay un operador y también hay un segundo número, significa que debemos calcular primero
     if (currentOperator !== null && secondNumber !== '') {
         console.log('Calculando operación pendiente...');
         calculate(); // Calculamos la operación pendiente antes de cambiar de operador
     }
     
-    // Si no hay operador actual, o acabamos de calcular, guardamos el nuevo
+    // Guardar el nuevo operador
     currentOperator = operator;
     shouldResetDisplay = true;
     console.log(`Operador guardado: ${currentOperator}`);
@@ -133,12 +161,18 @@ function calculate() {
     console.log(`Valores: firstNumber=${firstNumber}, operator=${currentOperator}, secondNumber=${secondNumber}`);
     
     // Verificar que tenemos todos los datos necesarios
-    if (currentOperator === null || firstNumber === '') {
-        console.log('Faltan datos para calcular');
+    if (currentOperator === null) {
+        console.log('No hay operador para calcular');
+        return;
+    }
+    
+    if (firstNumber === '') {
+        console.log('No hay primer número para calcular');
         return;
     }
     
     // Si no hay segundo número pero hay operador, usamos el primer número como segundo
+    // Esto permite operaciones como "5 + ="
     if (secondNumber === '') {
         console.log('No hay segundo número, usando el primero como segundo');
         secondNumber = firstNumber;
@@ -159,9 +193,23 @@ function calculate() {
         return;
     }
     
+    // Verificar si el resultado es un número válido
+    if (isNaN(result) || !isFinite(result)) {
+        updateDisplay("ERROR: Operación inválida");
+        firstNumber = '';
+        secondNumber = '';
+        currentOperator = null;
+        shouldResetDisplay = true;
+        return;
+    }
+    
     // Redondear si hay muchos decimales (máximo 6 decimales)
-    const roundedResult = Math.round(result * 1000000) / 1000000;
-    console.log(`Resultado redondeado: ${roundedResult}`);
+    let roundedResult = result;
+    if (typeof result === 'number' && result.toString().length > 10) {
+        roundedResult = Math.round(result * 1000000) / 1000000;
+    }
+    
+    console.log(`Resultado procesado: ${roundedResult}`);
     
     // Mostrar el resultado en el display
     updateDisplay(roundedResult);
@@ -209,3 +257,4 @@ clearButton.addEventListener('click', () => {
 
 // Mostrar estado inicial
 console.log('Estado inicial:', { firstNumber, secondNumber, currentOperator, shouldResetDisplay });
+console.log('Calculadora lista para usar!');
