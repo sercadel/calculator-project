@@ -57,6 +57,22 @@ function updateDisplay(value) {
     display.textContent = value;
 }
 
+// Limpiar completamente la calculadora
+function clearCalculator() {
+    console.log('Limpiando calculadora...');
+    
+    // Resetear todas las variables de estado
+    firstNumber = '';
+    secondNumber = '';
+    currentOperator = null;
+    shouldResetDisplay = false;
+    
+    // Resetear display a 0
+    updateDisplay('0');
+    
+    console.log('Calculadora limpiada. Estado:', { firstNumber, secondNumber, currentOperator, shouldResetDisplay });
+}
+
 // Añadir número al display
 function appendNumber(number) {
     // Si debemos resetear el display (porque venimos de un resultado)
@@ -183,6 +199,12 @@ operatorButtons.forEach(button => {
 equalsButton.addEventListener('click', () => {
     console.log('Botón = presionado');
     calculate();
+});
+
+// Botón clear
+clearButton.addEventListener('click', () => {
+    console.log('Botón C presionado');
+    clearCalculator();
 });
 
 // Mostrar estado inicial
