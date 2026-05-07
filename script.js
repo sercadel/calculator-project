@@ -127,6 +127,53 @@ function appendNumber(number) {
     }
 }
 
+// Añadir punto decimal
+function appendDecimal() {
+    console.log('Punto decimal presionado');
+    
+    // Si estamos mostrando un error, limpiar primero
+    if (display.textContent.includes('ERROR')) {
+        clearCalculator();
+    }
+    
+    // Si debemos resetear el display (después de un resultado)
+    if (shouldResetDisplay) {
+        updateDisplay('0.');
+        shouldResetDisplay = false;
+        if (currentOperator === null) {
+            firstNumber = '0.';
+        } else {
+            secondNumber = '0.';
+        }
+        return;
+    }
+    
+    let currentDisplay = display.textContent;
+    
+    // Evitar múltiples puntos decimales en el mismo número
+    if (currentDisplay.includes('.')) {
+        console.log('Ya hay un punto decimal, ignorando');
+        return;
+    }
+    
+    // Manejar caso especial: si el display está vacío o es 0
+    let newDisplay;
+    if (currentDisplay === '' || currentDisplay === '0') {
+        newDisplay = '0.';
+    } else {
+        newDisplay = currentDisplay + '.';
+    }
+    
+    updateDisplay(newDisplay);
+    
+    // Actualizar la variable correspondiente
+    if (currentOperator === null) {
+        firstNumber = newDisplay;
+    } else {
+        secondNumber = newDisplay;
+    }
+}
+
 // Establecer el operador cuando se presiona un botón de operación
 function setOperator(operator) {
     console.log(`Operador presionado: ${operator}`);
@@ -253,6 +300,12 @@ equalsButton.addEventListener('click', () => {
 clearButton.addEventListener('click', () => {
     console.log('Botón C presionado');
     clearCalculator();
+});
+
+// Botón decimal
+decimalButton.addEventListener('click', () => {
+    console.log('Botón . presionado');
+    appendDecimal();
 });
 
 // Mostrar estado inicial
