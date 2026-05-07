@@ -314,6 +314,62 @@ function calculate() {
     console.log(`Estado después de calcular: firstNumber=${firstNumber}, shouldResetDisplay=${shouldResetDisplay}`);
 }
 
+// ========== FUNCIONES PARA TECLADO ==========
+
+// Manejar entrada del teclado
+function handleKeyboardInput(e) {
+    const key = e.key;
+    console.log(`Tecla presionada: ${key}`);
+    
+    // Números del 0 al 9
+    if (key >= '0' && key <= '9') {
+        e.preventDefault(); // Prevenir que la tecla haga otras acciones
+        appendNumber(key);
+    }
+    // Operadores
+    else if (key === '+') {
+        e.preventDefault();
+        setOperator('+');
+    }
+    else if (key === '-') {
+        e.preventDefault();
+        setOperator('-');
+    }
+    else if (key === '*') {
+        e.preventDefault();
+        setOperator('*');
+    }
+    else if (key === '/') {
+        e.preventDefault();
+        setOperator('/');
+    }
+    // Enter o = para calcular
+    else if (key === 'Enter' || key === '=') {
+        e.preventDefault();
+        calculate();
+    }
+    // Escape o c para clear
+    else if (key === 'Escape' || key === 'c' || key === 'C') {
+        e.preventDefault();
+        clearCalculator();
+    }
+    // Backspace para borrar
+    else if (key === 'Backspace') {
+        e.preventDefault();
+        backspace();
+    }
+    // Punto decimal
+    else if (key === '.') {
+        e.preventDefault();
+        appendDecimal();
+    }
+    // Delete también puede hacer clear (opcional)
+    else if (key === 'Delete') {
+        e.preventDefault();
+        clearCalculator();
+    }
+}
+
 // ========== EVENT LISTENERS ==========
 
 // Botones numéricos
@@ -357,7 +413,17 @@ backspaceButton.addEventListener('click', () => {
     backspace();
 });
 
+// ========== SOPORTE DE TECLADO ==========
+// Añadir event listener global para el teclado
+window.addEventListener('keydown', handleKeyboardInput);
+
 // Mostrar estado inicial
 console.log('Estado inicial:', { firstNumber, secondNumber, currentOperator, shouldResetDisplay });
 console.log('Calculadora lista para usar!');
-console.log('Funcionalidades: números, operadores, decimal, backspace, clear');
+console.log('✅ Soporte de teclado activado:');
+console.log('   - Números: 0-9');
+console.log('   - Operadores: + - * /');
+console.log('   - Calcular: Enter o =');
+console.log('   - Limpiar: Escape, C, o Delete');
+console.log('   - Borrar: Backspace');
+console.log('   - Decimal: .');
