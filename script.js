@@ -53,7 +53,7 @@ function updateDisplay(value) {
     display.textContent = value;
 }
 
-// Añadir número al display (versión básica por ahora)
+// Añadir número al display
 function appendNumber(number) {
     // Si debemos resetear el display (porque venimos de un resultado)
     if (shouldResetDisplay) {
@@ -90,16 +90,50 @@ function appendNumber(number) {
     }
 }
 
+// Establecer el operador cuando se presiona un botón de operación
+function setOperator(operator) {
+    console.log(`Operador presionado: ${operator}`);
+    console.log(`Estado actual - firstNumber: ${firstNumber}, secondNumber: ${secondNumber}, currentOperator: ${currentOperator}`);
+    
+    // Si ya hay un operador y también hay un segundo número, significa que debemos calcular primero
+    if (currentOperator !== null && secondNumber !== '') {
+        console.log('Calculando operación pendiente...');
+        // Por ahora solo mostraremos un mensaje, en el siguiente paso añadiremos calculate()
+        console.log('Próximamente: cálculo automático');
+    }
+    
+    // Si no hay operador actual, guardamos el que viene
+    if (currentOperator === null) {
+        currentOperator = operator;
+        shouldResetDisplay = true;
+        console.log(`Operador guardado: ${currentOperator}`);
+    } else {
+        // Si ya hay operador pero secondNumber está vacío, solo actualizamos el operador
+        if (secondNumber === '') {
+            currentOperator = operator;
+            console.log(`Operador actualizado a: ${currentOperator}`);
+        }
+    }
+}
+
 // ========== EVENT LISTENERS ==========
 
 // Botones numéricos
 numberButtons.forEach(button => {
     button.addEventListener('click', () => {
         const number = button.textContent;
-        console.log(`Número presionado: ${number}`); // Para debugging
+        console.log(`Número presionado: ${number}`);
         appendNumber(number);
     });
 });
 
-// Mostrar estado actual en consola para debugging (opcional)
+// Botones de operador
+operatorButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        const operator = button.textContent;
+        setOperator(operator);
+    });
+});
+
+// Mostrar estado inicial
 console.log('Estado inicial:', { firstNumber, secondNumber, currentOperator, shouldResetDisplay });
